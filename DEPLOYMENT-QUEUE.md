@@ -21,6 +21,11 @@ None.
 
 ## Release batches
 
+### Stage 1 website connection
+
+- Enable the authenticated connection from Sa7ar OS to the existing website catalog and marketing cases. Preserve standalone website admin access and public pages.
+- Uses a production-only secret shared with Sa7ar OS. No database migration.
+
 ### Website staff sign-in and Users
 
 - Restore individual website accounts and the super-admin Users page from the

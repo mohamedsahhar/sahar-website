@@ -1,3 +1,4 @@
+import { websiteAdminContext } from "@/lib/sa7ar-os-website-context";
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 
@@ -8,6 +9,7 @@ const ALLOWED_ADMIN_ROLES = new Set(["EDITOR", "ADMIN", "SUPER_ADMIN"]);
 const ALLOWED_MANAGER_ROLES = new Set(["ADMIN", "SUPER_ADMIN"]);
 
 export async function requireAdminSession() {
+  if (websiteAdminContext.getStore()) return { user: { id: 0, role: "SUPER_ADMIN" } };
   const session = await getServerSession(authOptions);
 
   if (!session?.user) {
