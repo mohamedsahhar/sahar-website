@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAdminSession } from "@/lib/require-admin-session";
+import { requireAdminSession, requireManagerSession } from "@/lib/require-admin-session";
 import { normalizeEntityName } from "@/lib/naming";
 
 type ProductRouteContext = {
@@ -133,7 +133,7 @@ export async function PUT(req: Request, context: ProductRouteContext) {
 // PARTIAL UPDATE product state
 export async function PATCH(req: Request, context: ProductRouteContext) {
   try {
-    const auth = await requireAdminSession();
+    const auth = await requireManagerSession();
     if ("response" in auth) {
       return auth.response;
     }
@@ -169,7 +169,7 @@ export async function PATCH(req: Request, context: ProductRouteContext) {
 // SOFT DELETE product
 export async function DELETE(req: Request, context: ProductRouteContext) {
   try {
-    const auth = await requireAdminSession();
+    const auth = await requireManagerSession();
     if ("response" in auth) {
       return auth.response;
     }

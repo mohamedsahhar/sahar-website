@@ -1,9 +1,11 @@
 import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
+import { authOptions } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 
-const ALLOWED_ADMIN_ROLES = new Set(["admin", "super_admin"]);
+const ALLOWED_ADMIN_ROLES = new Set(["EDITOR", "ADMIN", "SUPER_ADMIN"]);
+const ALLOWED_MANAGER_ROLES = new Set(["ADMIN", "SUPER_ADMIN"]);
 
 export async function requireAdminSession() {
   const session = await getServerSession(authOptions);
@@ -14,11 +16,37 @@ export async function requireAdminSession() {
     };
   }
 
-  if (!session.user.role || !ALLOWED_ADMIN_ROLES.has(session.user.role)) {
+  if (!session.user.id || !session.user.role || !ALLOWED_ADMIN_ROLES.has(session.user.role)) {
     return {
       response: NextResponse.json({ error: "Forbidden" }, { status: 403 }),
     };
   }
 
-  return { session };
+  const user = await prisma.user.findUnique({
+    where: { id: Number(session.user.id) },
+    select: { id: true, role: true, isActive: true },
+  });
+  if (!user?.isActive || !ALLOWED_ADMIN_ROLES.has(user.role)) {
+    return { response: NextResponse.json({ error: "Forbidden" }, { status: 403 }) };
+  }
+
+  return { session, user };
+}
+
+export async function requireSuperAdminSession() {
+  const auth = await requireAdminSession();
+  if ("response" in auth) return auth;
+  if (auth.user.role !== "SUPER_ADMIN") {
+    return { response: NextResponse.json({ error: "Forbidden" }, { status: 403 }) };
+  }
+  return auth;
+}
+
+export async function requireManagerSession() {
+  const auth = await requireAdminSession();
+  if ("response" in auth) return auth;
+  if (!ALLOWED_MANAGER_ROLES.has(auth.user.role)) {
+    return { response: NextResponse.json({ error: "Forbidden" }, { status: 403 }) };
+  }
+  return auth;
 }

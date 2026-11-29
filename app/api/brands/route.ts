@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
-import { requireAdminSession } from "@/lib/require-admin-session";
+import { requireAdminSession, requireManagerSession } from "@/lib/require-admin-session";
 import {
   createUniqueSlug,
   normalizeEntityName,
@@ -20,7 +20,7 @@ export async function GET() {
 // ✅ CREATE BRAND (WITH SLUG + DUPLICATE PROTECTION)
 export async function POST(req: Request) {
   try {
-    const auth = await requireAdminSession();
+    const auth = await requireManagerSession();
     if ("response" in auth) {
       return auth.response;
     }
@@ -79,7 +79,7 @@ export async function POST(req: Request) {
 // ✅ UPDATE BRAND (WITH SLUG + DUPLICATE CHECK)
 export async function PUT(req: Request) {
   try {
-    const auth = await requireAdminSession();
+    const auth = await requireManagerSession();
     if ("response" in auth) {
       return auth.response;
     }
@@ -148,7 +148,7 @@ export async function PUT(req: Request) {
 // ❌ DELETE BRAND (BLOCK IF HAS DEVICES)
 export async function DELETE(req: Request) {
   try {
-    const auth = await requireAdminSession();
+    const auth = await requireManagerSession();
     if ("response" in auth) {
       return auth.response;
     }

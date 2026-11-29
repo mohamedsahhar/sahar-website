@@ -5,8 +5,12 @@ import { signOut } from "next-auth/react";
 
 export default function AdminShell({
   children,
+  role,
+  userName,
 }: {
   children: React.ReactNode;
+  role: "EDITOR" | "ADMIN" | "SUPER_ADMIN";
+  userName: string;
 }) {
   const handleViewWebsite = async () => {
     await signOut({ redirect: false });
@@ -21,12 +25,10 @@ export default function AdminShell({
             Sa7ar Quick Care Admin
           </h1>
 
-          <button
-            onClick={handleViewWebsite}
-            className="w-full text-left text-sm text-gray-600 hover:underline sm:w-auto sm:text-right"
-          >
-            View Website
-          </button>
+          <div className="flex flex-wrap items-center gap-3 text-sm text-gray-600">
+            <span>Signed in as {userName}</span>
+            <button onClick={handleViewWebsite} className="hover:underline">View Website</button>
+          </div>
         </div>
 
         <div className="mb-8 max-w-full overflow-x-auto">
@@ -42,13 +44,13 @@ export default function AdminShell({
               Repair Cases
             </Link>
 
-            <Link href="/admin/brands" className="text-gray-700 hover:underline">
+            {role !== "EDITOR" && <Link href="/admin/brands" className="text-gray-700 hover:underline">
               Brands
-            </Link>
+            </Link>}
 
-            <Link href="/admin/devices" className="text-gray-700 hover:underline">
+            {role !== "EDITOR" && <Link href="/admin/devices" className="text-gray-700 hover:underline">
               Devices
-            </Link>
+            </Link>}
 
             <Link
               href="/admin/products"
@@ -57,26 +59,32 @@ export default function AdminShell({
               Products
             </Link>
 
-            <Link
+            {role !== "EDITOR" && <Link
               href="/admin/categories"
               className="text-gray-700 hover:underline"
             >
               Categories
-            </Link>
+            </Link>}
 
-            <Link
+            {role !== "EDITOR" && <Link
               href="/admin/subcategories"
               className="text-gray-700 hover:underline"
             >
               Subcategories
-            </Link>
+            </Link>}
 
-            <Link
+            {role !== "EDITOR" && <Link
               href="/admin/settings"
               className="text-gray-700 hover:underline"
             >
               Settings
-            </Link>
+            </Link>}
+
+            {role === "SUPER_ADMIN" && (
+              <Link href="/admin/users" className="text-gray-700 hover:underline">
+                Users
+              </Link>
+            )}
           </nav>
         </div>
 

@@ -1,3 +1,4 @@
+import { requireAdminSession, requireManagerSession } from "@/lib/require-admin-session";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import {
@@ -42,6 +43,8 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
+    const auth = await requireAdminSession();
+    if ("response" in auth) return auth.response;
     const data: RepairInput = await req.json();
 
     const title = normalizeEntityName(data.title);
@@ -100,6 +103,8 @@ export async function POST(req: Request) {
 
 export async function DELETE(req: Request) {
   try {
+    const auth = await requireManagerSession();
+    if ("response" in auth) return auth.response;
     const { id } = await req.json();
 
     await prisma.repairCase.delete({
@@ -121,6 +126,8 @@ export async function DELETE(req: Request) {
 
 export async function PUT(req: Request) {
   try {
+    const auth = await requireAdminSession();
+    if ("response" in auth) return auth.response;
     const data = await req.json();
 
     if (!data.id) {

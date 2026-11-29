@@ -4,9 +4,12 @@ import {
   createUniqueSlug,
   normalizeEntityName,
 } from "@/lib/naming";
+import { requireManagerSession } from "@/lib/require-admin-session";
 
 // ✅ GET ALL BRANDS
 export async function GET() {
+  const auth = await requireManagerSession();
+  if ("response" in auth) return auth.response;
   const brands = await prisma.brand.findMany({
     orderBy: { name: "asc" },
   });
@@ -17,6 +20,8 @@ export async function GET() {
 // ✅ CREATE BRAND (WITH SLUG + DUPLICATE PROTECTION)
 export async function POST(req: Request) {
   try {
+    const auth = await requireManagerSession();
+    if ("response" in auth) return auth.response;
     const body = await req.json();
     console.log("Creating brand:", body);
 
@@ -71,6 +76,8 @@ export async function POST(req: Request) {
 // ✅ UPDATE BRAND (WITH SLUG + DUPLICATE PROTECTION)
 export async function PUT(req: Request) {
   try {
+    const auth = await requireManagerSession();
+    if ("response" in auth) return auth.response;
     const data = await req.json();
     console.log("Updating brand:", data);
 
@@ -135,6 +142,8 @@ export async function PUT(req: Request) {
 // ❌ DELETE BRAND (BLOCK IF HAS DEVICES)
 export async function DELETE(req: Request) {
   try {
+    const auth = await requireManagerSession();
+    if ("response" in auth) return auth.response;
     const { id } = await req.json();
 
     if (!id) {

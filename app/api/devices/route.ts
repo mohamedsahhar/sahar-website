@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
-import { requireAdminSession } from "@/lib/require-admin-session";
+import { requireAdminSession, requireManagerSession } from "@/lib/require-admin-session";
 import {
   createUniqueSlug,
   normalizeDeviceName,
@@ -24,7 +24,7 @@ export async function GET() {
 // ✅ CREATE DEVICE
 export async function POST(req: Request) {
   try {
-    const auth = await requireAdminSession();
+    const auth = await requireManagerSession();
     if ("response" in auth) {
       return auth.response;
     }
@@ -94,7 +94,7 @@ export async function POST(req: Request) {
 // ✅ UPDATE DEVICE
 export async function PUT(req: Request) {
   try {
-    const auth = await requireAdminSession();
+    const auth = await requireManagerSession();
     if ("response" in auth) {
       return auth.response;
     }
@@ -173,7 +173,7 @@ export async function PUT(req: Request) {
 // ✅ DELETE DEVICE
 export async function DELETE(req: Request) {
   try {
-    const auth = await requireAdminSession();
+    const auth = await requireManagerSession();
     if ("response" in auth) {
       return auth.response;
     }

@@ -18,8 +18,6 @@ export default function AdminLogin() {
       redirect: false,
     })
 
-    console.log("LOGIN RESPONSE:", res) // 👈 DEBUG LINE
-
     // ❌ login failed
     if (res?.error) {
       setError("Invalid username or password")

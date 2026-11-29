@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
-import { requireAdminSession } from "@/lib/require-admin-session"
+import { requireAdminSession, requireManagerSession } from "@/lib/require-admin-session"
 
 export async function GET(req: Request) {
   try {
@@ -9,7 +9,7 @@ export async function GET(req: Request) {
     const includeInactive = url.searchParams.get("includeInactive") === "true"
 
     if (includeDeleted || includeInactive) {
-      const auth = await requireAdminSession()
+      const auth = await requireManagerSession()
       if ("response" in auth) {
         return auth.response
       }
@@ -35,7 +35,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
-    const auth = await requireAdminSession()
+    const auth = await requireManagerSession()
     if ("response" in auth) {
       return auth.response
     }
@@ -62,7 +62,7 @@ export async function POST(req: Request) {
 
 export async function PATCH(req: Request) {
   try {
-    const auth = await requireAdminSession()
+    const auth = await requireManagerSession()
     if ("response" in auth) {
       return auth.response
     }

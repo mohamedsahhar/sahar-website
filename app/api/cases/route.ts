@@ -4,6 +4,7 @@ import {
   createUniqueSlug,
   normalizeEntityName,
 } from "@/lib/naming";
+import { requireAdminSession } from "@/lib/require-admin-session";
 
 type RepairInput = {
   title: string
@@ -17,6 +18,8 @@ type RepairInput = {
 
 export async function POST(req: Request) {
   try {
+    const auth = await requireAdminSession();
+    if ("response" in auth) return auth.response;
 
     const data: RepairInput = await req.json();
 
