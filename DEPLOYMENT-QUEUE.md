@@ -17,6 +17,14 @@ baseline by fast-forwarding it to that commit.
 
 ## Pending
 
-- Ready for release after backup review: restore individual website accounts
-  and the super-admin Users page from the earlier local implementation. Uses
-  the account schema already present in production. No database migration.
+None.
+
+## Release batches
+
+### Website staff sign-in and Users
+
+- Restore individual website accounts and the super-admin Users page from the
+  earlier local implementation. Uses the production account schema as it exists.
+- Verified encrypted database restores and R2 photo recovery. Passed the
+  production build, staff and super-admin sign-in, Users permissions, and
+  product and repair creation against an isolated test database.
