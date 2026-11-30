@@ -54,7 +54,7 @@ export default function DevicesClient({ devices, brands, initialBrand = "" }: an
 
   return (
     <div>
-      <div className="grid md:grid-cols-3 gap-4 mb-6">
+      <div className="grid md:grid-cols-4 gap-4 mb-6">
         <input
           type="text"
           placeholder="Search devices..."
@@ -98,6 +98,19 @@ export default function DevicesClient({ devices, brands, initialBrand = "" }: an
           <option value="az">Sort: A to Z</option>
           <option value="za">Sort: Z to A</option>
         </select>
+        <button
+          type="button"
+          className="rounded-lg border px-4 py-3"
+          onClick={() => {
+            setSearch("")
+            setBrand("all")
+            setSort("az")
+            setVisible(12)
+            window.history.replaceState(null, "", "/devices")
+          }}
+        >
+          Clear filters
+        </button>
       </div>
 
       <p className="text-sm text-gray-500 mb-4">

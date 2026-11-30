@@ -161,6 +161,18 @@ export default function ProductsPage() {
           <option value="featured">Featured</option>
           <option value="regular">Not Featured</option>
         </select>
+        <button
+          type="button"
+          style={selectStyle}
+          onClick={() => {
+            setSearch("");
+            setSelectedBrand("");
+            setStatusFilter("active");
+            setFeaturedFilter("all");
+          }}
+        >
+          Clear filters
+        </button>
       </div>
 
       <div

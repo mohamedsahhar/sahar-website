@@ -307,7 +307,7 @@ export default function CasesClient({
             }}
             className="self-end px-4 py-2 rounded-2xl border border-gray-300 hover:border-black hover:bg-black hover:text-white transition"
           >
-            Clear
+            Clear filters
           </button>
         </div>
 

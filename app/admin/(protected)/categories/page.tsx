@@ -222,6 +222,16 @@ export default function CategoriesPage() {
           <option value="deactivated">Deactivated</option>
           <option value="all">All Statuses</option>
         </select>
+        <button
+          type="button"
+          style={selectStyle}
+          onClick={() => {
+            setSearch("");
+            setStatusFilter("active");
+          }}
+        >
+          Clear filters
+        </button>
       </div>
 
       <div

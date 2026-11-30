@@ -281,6 +281,17 @@ export default function SubcategoriesPage() {
           <option value="deactivated">Deactivated</option>
           <option value="all">All Statuses</option>
         </select>
+        <button
+          type="button"
+          style={selectStyle}
+          onClick={() => {
+            setSearch("");
+            setSelectedCategory("");
+            setStatusFilter("active");
+          }}
+        >
+          Clear filters
+        </button>
       </div>
 
       <div

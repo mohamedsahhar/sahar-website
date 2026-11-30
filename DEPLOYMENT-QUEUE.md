@@ -19,6 +19,12 @@ baseline by fast-forwarding it to that commit.
 
 ## Release batches
 
+### Clear filters on the public website and admin
+
+- Add Clear filters beside Shop and Devices controls, use the shared label on Repair Cases, and add resets to Products, Categories, and Subcategories in the website admin.
+- Production build passed. Shop, Devices, and signed-in admin reset checks passed at desktop and 390 px using the isolated restored website database. No database changes in this release.
+
+
 ### POS-backed Shop listings
 
 - Accept selected POS products and display their category paths with optional child categories. Preserve existing listing URLs.

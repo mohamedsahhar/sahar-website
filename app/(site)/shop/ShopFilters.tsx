@@ -118,9 +118,24 @@ export default function ShopFilters({
       onSubmit={applyFilters}
       className="rounded-lg border border-gray-200 bg-white p-4 shadow-sm"
     >
-      <div className="mb-4 flex items-center gap-2 text-gray-950">
+      <div className="mb-4 flex flex-wrap items-center gap-2 text-gray-950">
         <SlidersHorizontal size={18} aria-hidden="true" />
         <p className="font-semibold">Filters</p>
+        <button
+          type="button"
+          className="ml-auto min-h-11 rounded-md border border-gray-300 px-3 text-sm font-medium"
+          onClick={() => {
+            setFilters({
+              q: "",
+              brand: "",
+              category: lockedCategory || "",
+              subcategory: lockedSubcategory || "",
+            });
+            router.replace(basePath, { scroll: false });
+          }}
+        >
+          Clear filters
+        </button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-[1.2fr_1fr_1fr_1fr_auto] gap-3">
