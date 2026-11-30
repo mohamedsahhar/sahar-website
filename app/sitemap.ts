@@ -1,5 +1,6 @@
 import { shopProductPath, shopVisibleProduct } from "@/lib/shop-product-path";
 import type { MetadataRoute } from "next";
+import { repairCasePath } from "@/lib/repair-case-path";
 import { prisma } from "@/lib/prisma";
 import { duplicatePartyBox310Slug } from "@/lib/device-aliases";
 
@@ -98,7 +99,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Dynamic repair pages (FROM DATABASE ✅)
   const repairPages = repairs.map((repair) => ({
-    url: `${baseUrl}/cases/${pathSegment(repair.slug)}`,
+    url: `${baseUrl}${repairCasePath(repair.slug)}`,
     lastModified: repair.updatedAt,
     changeFrequency: "monthly" as const,
     priority: 0.7,

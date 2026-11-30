@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
+import { dysonCaseSlug, legacyDysonCaseSlug, repairCasePath } from "@/lib/repair-case-path";
 import Link from "next/link";
 import Script from "next/script";
 import LightboxImage from "@/app/components/LightboxImage";
@@ -14,7 +15,7 @@ export async function generateMetadata({
   const { slug } = await params;
 
   const repair = await prisma.repairCase.findFirst({
-    where: { slug },
+    where: { slug: slug === dysonCaseSlug ? legacyDysonCaseSlug : slug },
     include: {
       device: {
         include: { brand: true },
@@ -40,12 +41,12 @@ export async function generateMetadata({
     title,
     description,
     alternates: {
-      canonical: `/cases/${slug}`,
+      canonical: repairCasePath(repair.slug),
     },
     openGraph: {
       title,
       description,
-      url: `/cases/${slug}`,
+      url: repairCasePath(repair.slug),
       images: repair.images?.length ? [repair.images[0]] : [],
     },
   };
@@ -58,7 +59,7 @@ export default async function RepairPage({
   const { slug } = await params;
 
   const repair = await prisma.repairCase.findFirst({
-    where: { slug },
+    where: { slug: slug === dysonCaseSlug ? legacyDysonCaseSlug : slug },
     include: {
       device: {
         include: { brand: true },
@@ -67,6 +68,7 @@ export default async function RepairPage({
   });
 
   if (!repair) notFound();
+  if (repair.slug === legacyDysonCaseSlug && slug !== dysonCaseSlug) permanentRedirect(repairCasePath(repair.slug));
 
   const relatedRepairs = await prisma.repairCase.findMany({
     where: {
@@ -86,7 +88,7 @@ export default async function RepairPage({
   const brandSlug = repair.device?.brand?.slug;
 
   const galleryImages = repair.images || [];
-  const pageUrl = `https://www.sa7arrepair.com/cases/${repair.slug}`;
+  const pageUrl = `https://www.sa7arrepair.com${repairCasePath(repair.slug)}`;
   const repairSchema = {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -253,7 +255,7 @@ export default async function RepairPage({
             {relatedRepairs.map((item: any) => (
               <Link
                 key={item.id}
-                href={`/cases/${item.slug}`}
+                href={repairCasePath(item.slug)}
                 className="block p-4 border rounded-lg hover:bg-gray-50"
               >
                 <p className="font-medium text-gray-800">

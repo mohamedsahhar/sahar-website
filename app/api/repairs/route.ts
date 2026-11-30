@@ -1,5 +1,6 @@
 import { requireAdminSession, requireManagerSession } from "@/lib/require-admin-session";
 import { prisma } from "@/lib/prisma";
+import { dysonCaseSlug, repairCaseSlugBase } from "@/lib/repair-case-path";
 import { NextResponse } from "next/server";
 import {
   createUniqueSlug,
@@ -57,8 +58,12 @@ export async function POST(req: Request) {
       );
     }
 
-    const slug = await createUniqueSlug(title, async (candidate) =>
-      Boolean(await prisma.repairCase.findUnique({ where: { slug: candidate } }))
+    const device = data.deviceId && !/[a-z]/i.test(title.split(/\p{Script=Arabic}/u, 1)[0])
+      ? await prisma.device.findUnique({ where: { id: Number(data.deviceId) }, include: { brand: true } })
+      : null;
+    const base = repairCaseSlugBase(title, device ? `${device.brand.name} ${device.name}` : "");
+    const slug = await createUniqueSlug(base, async (candidate) =>
+      candidate === dysonCaseSlug || Boolean(await prisma.repairCase.findUnique({ where: { slug: candidate } }))
     );
 
     // ✅ SAFE IMAGE BUILDING (supports old inputs)

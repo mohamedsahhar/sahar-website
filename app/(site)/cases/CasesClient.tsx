@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react"
 import Link from "next/link"
+import { repairCasePath } from "@/lib/repair-case-path"
 import Image from "next/image"
 import { getSmartSearchScore } from "@/lib/search"
 
@@ -337,7 +338,7 @@ export default function CasesClient({
             )}
 
             {c.thumbnail && (
-              <Link href={`/cases/${c.slug}`}>
+              <Link href={repairCasePath(c.slug)}>
                 <div className="relative w-full h-48 overflow-hidden cursor-pointer">
                   <Image
                     src={c.thumbnail}
@@ -350,7 +351,7 @@ export default function CasesClient({
             )}
 
             <div className="p-5">
-              <Link href={`/cases/${c.slug}`}>
+              <Link href={repairCasePath(c.slug)}>
                 <h2 className="font-semibold text-lg line-clamp-2 hover:underline">
                   {c.title}
                 </h2>
@@ -361,7 +362,7 @@ export default function CasesClient({
               </p>
 
               <Link
-                href={`/cases/${c.slug}`}
+                href={repairCasePath(c.slug)}
                 className="inline-block mt-4 text-sm font-semibold text-orange-600 hover:text-orange-700 hover:underline"
               >
                 View Details →

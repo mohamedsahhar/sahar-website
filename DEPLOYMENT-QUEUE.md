@@ -19,6 +19,11 @@ baseline by fast-forwarding it to that commit.
 
 ## Release batches
 
+### Repair case public URLs
+
+- Generate concise English case links and keep bilingual titles. Preserve the Dyson V11 legacy URL with a permanent redirect. Production build and local exact-link 308-to-200 check passed. No database migration.
+
+
 ### Clear filters on the public website and admin
 
 - Add Clear filters beside Shop and Devices controls, use the shared label on Repair Cases, and add resets to Products, Categories, and Subcategories in the website admin.
