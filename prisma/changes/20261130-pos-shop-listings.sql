@@ -1,0 +1,9 @@
+BEGIN;
+ALTER TABLE "Product"
+  ALTER COLUMN "brandId" DROP NOT NULL,
+  ALTER COLUMN "categoryId" DROP NOT NULL,
+  ALTER COLUMN "subcategoryId" DROP NOT NULL,
+  ADD COLUMN IF NOT EXISTS "posProductId" INTEGER,
+  ADD COLUMN IF NOT EXISTS "posCategoryPath" TEXT[] NOT NULL DEFAULT ARRAY[]::TEXT[];
+CREATE UNIQUE INDEX IF NOT EXISTS "Product_posProductId_key" ON "Product"("posProductId");
+COMMIT;

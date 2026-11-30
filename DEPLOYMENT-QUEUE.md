@@ -17,9 +17,13 @@ baseline by fast-forwarding it to that commit.
 
 ## Pending
 
-None.
-
 ## Release batches
+
+### POS-backed Shop listings
+
+- Accept selected POS products and display their category paths with optional child categories. Preserve existing listing URLs.
+- Resolve Main Store stock from Sahhar OS when available. Show Confirm availability if the source is unreachable.
+- Local production build, isolated schema update, publish/update/unpublish smoke checks and a verified encrypted backup restore passed. Deploy the Shop database change and website before Sahhar OS.
 
 ### Stage 1 website connection
 

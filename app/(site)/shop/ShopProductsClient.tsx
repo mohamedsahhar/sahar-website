@@ -1,5 +1,7 @@
 "use client";
 
+import { shopProductPath } from "@/lib/shop-product-path";
+
 import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
@@ -14,10 +16,10 @@ export default function ShopProductsClient({ products }: { products: any[] }) {
     <>
       <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
         {visibleProducts.map((product) => {
-          const productHref = `/shop/${product.category.slug}/${product.subcategory.slug}/${product.slug}`;
+          const productHref = shopProductPath(product);
           const productUrl = `https://www.sa7arrepair.com${productHref}`;
           const whatsappMessage = encodeURIComponent(
-            `Hello, I'm interested in ${product.title} (${product.brand.name})
+            `Hello, I'm interested in ${product.title} ${product.brand ? `(${product.brand?.name ?? ""})` : ""}
 Product link: ${productUrl}`
           );
 
@@ -59,7 +61,7 @@ Product link: ${productUrl}`
                   )}
 
                   <span className="inline-flex rounded-full bg-gray-950 px-2.5 py-1 text-xs font-semibold text-white">
-                    {product.brand.name}
+                    {product.brand?.name ?? ""}
                   </span>
 
                   <span
@@ -80,7 +82,7 @@ Product link: ${productUrl}`
                 </Link>
 
                 <p className="mt-2 text-sm text-gray-500">
-                  {product.category.name} / {product.subcategory.name}
+                  {product.posCategoryPath?.length ? product.posCategoryPath.join(" / ") : [product.category?.name, product.subcategory?.name].filter(Boolean).join(" / ")}
                 </p>
 
                 <p className="mt-2 text-sm text-gray-600">

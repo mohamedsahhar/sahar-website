@@ -1,3 +1,5 @@
+import { resolveShopAvailability } from "@/lib/pos-shop-availability";
+import { shopProductPath, shopVisibleProduct } from "@/lib/shop-product-path";
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -42,16 +44,7 @@ export async function generateMetadata({
   const product = await prisma.product.findFirst({
     where: {
       slug,
-      isActive: true,
-      isDeleted: false,
-      category: {
-        isActive: true,
-        isDeleted: false,
-      },
-      subcategory: {
-        isActive: true,
-        isDeleted: false,
-      },
+      ...shopVisibleProduct,
     },
     include: {
       brand: true,
@@ -70,7 +63,7 @@ export async function generateMetadata({
     product.seoTitle || `${product.title} Shop`;
   const description =
     product.seoDescription ||
-    `${product.title} from ${product.brand.name}. ${product.description.slice(
+    `${product.title} from ${product.brand?.name ?? "Sa7ar Quick Care"}. ${product.description.slice(
       0,
       130
     )}`;
@@ -79,7 +72,7 @@ export async function generateMetadata({
     title,
     description,
     alternates: {
-      canonical: `/shop/${product.category.slug}/${product.subcategory.slug}/${product.slug}`,
+      canonical: shopProductPath(product),
     },
     openGraph: {
       title,
@@ -96,19 +89,10 @@ export default async function ProductPage({
 }) {
   const { category, subcategory, slug } = await params;
 
-  const product = await prisma.product.findFirst({
+  const storedProduct = await prisma.product.findFirst({
     where: {
       slug,
-      isActive: true,
-      isDeleted: false,
-      category: {
-        isActive: true,
-        isDeleted: false,
-      },
-      subcategory: {
-        isActive: true,
-        isDeleted: false,
-      },
+      ...shopVisibleProduct,
     },
     include: {
       brand: true,
@@ -119,19 +103,20 @@ export default async function ProductPage({
   });
 
   if (
-    !product ||
-    product.category.slug !== category ||
-    product.subcategory.slug !== subcategory
+    !storedProduct ||
+    (storedProduct.category?.slug ?? "_unclassified") !== category ||
+    (storedProduct.subcategory?.slug ?? "_all") !== subcategory
   ) {
     notFound();
   }
 
-  const productPath = `/shop/${product.category.slug}/${product.subcategory.slug}/${product.slug}`;
+  const [product] = await resolveShopAvailability([storedProduct]);
+  const productPath = shopProductPath(product);
   const productUrl = `https://www.sa7arrepair.com${productPath}`;
   const galleryImages = product.images || [];
 
   const whatsappMessage = encodeURIComponent(
-    `Hello, I'm interested in ${product.title} (${product.brand.name})
+    `Hello, I'm interested in ${product.title} (${product.brand?.name ?? "Sa7ar Quick Care"})
 Product link: ${productUrl}`
   );
 
@@ -143,11 +128,11 @@ Product link: ${productUrl}`
     name: product.title,
     description: product.seoDescription || product.description,
     image: galleryImages,
-    brand: {
+    ...(product.brand ? { brand: {
       "@type": "Brand",
       name: product.brand.name,
-    },
-    category: `${product.category.name} / ${product.subcategory.name}`,
+    } } : {}),
+    category: (product.posCategoryPath.length ? product.posCategoryPath : [product.category?.name, product.subcategory?.name]).filter(Boolean).join(" / "),
     itemCondition: getSchemaCondition(product.condition),
     url: productUrl,
     seller: {
@@ -183,20 +168,10 @@ Product link: ${productUrl}`
         <Link href="/shop" className="hover:text-gray-900 transition">
           Shop
         </Link>
-        <span>/</span>
-        <Link
-          href={`/shop/${product.category.slug}`}
-          className="hover:text-gray-900 transition"
-        >
-          {product.category.name}
-        </Link>
-        <span>/</span>
-        <Link
-          href={`/shop/${product.category.slug}/${product.subcategory.slug}`}
-          className="hover:text-gray-900 transition"
-        >
-          {product.subcategory.name}
-        </Link>
+        {product.posCategoryPath.length ? <><span>/</span><span>{product.posCategoryPath.join(" / ")}</span></> : <>
+          {product.category && <><span>/</span><Link href={`/shop/${product.category.slug}`}>{product.category.name}</Link></>}
+          {product.category && product.subcategory && <><span>/</span><Link href={`/shop/${product.category.slug}/${product.subcategory.slug}`}>{product.subcategory.name}</Link></>}
+        </>}
       </nav>
 
       <section className="grid grid-cols-1 lg:grid-cols-[minmax(0,0.95fr)_minmax(340px,0.85fr)] gap-7 lg:gap-10 items-start">
@@ -207,7 +182,7 @@ Product link: ${productUrl}`
         <div className="w-full min-w-0 lg:sticky lg:top-24 self-start rounded-lg border border-gray-200 bg-white p-5 sm:p-6">
           <div className="flex flex-wrap gap-2 mb-4">
             <span className="inline-flex items-center rounded-full bg-gray-900 text-white px-3 py-1 text-xs font-semibold">
-              {product.brand.name}
+              {product.brand?.name ?? "Sa7ar Quick Care"}
             </span>
             <span className="inline-flex items-center rounded-full bg-gray-100 text-gray-800 px-3 py-1 text-xs font-semibold">
               {product.condition}

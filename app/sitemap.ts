@@ -1,3 +1,4 @@
+import { shopProductPath, shopVisibleProduct } from "@/lib/shop-product-path";
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { duplicatePartyBox310Slug } from "@/lib/device-aliases";
@@ -72,10 +73,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }),
       prisma.product.findMany({
         where: {
-          isActive: true,
-          isDeleted: false,
-          category: { isActive: true, isDeleted: false },
-          subcategory: { isActive: true, isDeleted: false },
+          ...shopVisibleProduct,
         },
         select: {
           slug: true,
@@ -119,7 +117,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   const productPages = products.map((product) => ({
-    url: `${baseUrl}/shop/${pathSegment(product.category.slug)}/${pathSegment(product.subcategory.slug)}/${pathSegment(product.slug)}`,
+    url: baseUrl + shopProductPath(product),
     lastModified: product.updatedAt,
     changeFrequency: "weekly" as const,
     priority: 0.6,

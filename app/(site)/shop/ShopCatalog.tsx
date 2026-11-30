@@ -1,3 +1,5 @@
+import { resolveShopAvailability } from "@/lib/pos-shop-availability";
+import { shopProductPath, shopVisibleProduct } from "@/lib/shop-product-path";
 import Link from "next/link";
 import Image from "next/image";
 import { PackageSearch } from "lucide-react";
@@ -43,23 +45,16 @@ export default async function ShopCatalog({
   const subcategorySlug =
     routeSubcategorySlug || normalizeFilter(filters.subcategory);
 
+  const posCategory = !routeCategorySlug && categorySlug?.startsWith("pos:")
+  const posSubcategory = posCategory && subcategorySlug?.startsWith("pos:")
   const where = {
-    isActive: true,
-    isDeleted: false,
+    ...shopVisibleProduct,
     ...(brandSlug ? { brand: { slug: brandSlug } } : {}),
-    category: {
-      ...(categorySlug ? { slug: categorySlug } : {}),
-      isActive: true,
-      isDeleted: false,
-    },
-    subcategory: {
-      ...(subcategorySlug ? { slug: subcategorySlug } : {}),
-      isActive: true,
-      isDeleted: false,
-    },
+    ...(categorySlug && !posCategory ? { category: { slug: categorySlug } } : {}),
+    ...(subcategorySlug && !posCategory ? { subcategory: { slug: subcategorySlug } } : {}),
   };
 
-  const [rawProducts, brands, categories] = await Promise.all([
+  const [storedProducts, brands, categories, posPaths] = await Promise.all([
     prisma.product.findMany({
       where,
       include: {
@@ -102,7 +97,30 @@ export default async function ShopCatalog({
         },
       },
     }),
+    routeCategorySlug ? Promise.resolve([]) : prisma.product.findMany({
+      where: { ...shopVisibleProduct, posProductId: { not: null } },
+      select: { posCategoryPath: true },
+    }),
   ]);
+  const posOptions = new Map<string, Set<string>>();
+  for (const { posCategoryPath: [root, ...children] } of posPaths) {
+    if (!root) continue;
+    const paths = posOptions.get(root) ?? new Set<string>();
+    if (children.length) paths.add(children.join(" / "));
+    posOptions.set(root, paths);
+  }
+  const posFilterOptions = [...posOptions].sort(([a], [b]) => a.localeCompare(b)).map(([name, children], index) => ({
+    id: -index - 1, name, slug: "pos:" + name,
+    subcategories: [...children].sort((a, b) => a.localeCompare(b)).map((child, childIndex) => ({
+      id: -childIndex - 1, categoryId: -index - 1, name: child, slug: "pos:" + child,
+    })),
+  }));
+  const candidates = posCategory ? storedProducts.filter(product => {
+    const [root, ...children] = product.posCategoryPath;
+    return product.posProductId !== null && categorySlug === "pos:" + root &&
+      (!posSubcategory || subcategorySlug === "pos:" + children.join(" / "));
+  }) : storedProducts;
+  const rawProducts = await resolveShopAvailability(candidates);
 
   const products = query
     ? rawProducts
@@ -113,6 +131,7 @@ export default async function ShopCatalog({
             { value: product.device?.name, weight: 8 },
             { value: product.category?.name, weight: 6 },
             { value: product.subcategory?.name, weight: 6 },
+            { value: product.posCategoryPath.join(" "), weight: 6 },
             { value: product.description, weight: 4 },
             { value: product.condition, weight: 3 },
             { value: product.stockStatus, weight: 2 },
@@ -177,7 +196,7 @@ export default async function ShopCatalog({
 
       <ShopFilters
         brands={brands}
-        categories={categories}
+        categories={[...categories, ...posFilterOptions]}
         basePath={basePath}
         lockedCategory={routeCategorySlug}
         lockedSubcategory={routeSubcategorySlug}
@@ -204,7 +223,7 @@ export default async function ShopCatalog({
 
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
             {featuredProducts.map((product) => {
-              const productHref = `/shop/${product.category.slug}/${product.subcategory.slug}/${product.slug}`;
+              const productHref = shopProductPath(product);
               const primaryImage = product.images[0];
 
               return (
@@ -239,7 +258,7 @@ export default async function ShopCatalog({
                     </p>
 
                     <p className="mt-1 text-xs text-gray-500">
-                      {product.brand.name}
+                      {product.brand?.name ?? product.posCategoryPath.join(" / ")}
                     </p>
                   </div>
                 </Link>

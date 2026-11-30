@@ -97,21 +97,23 @@ model Subcategory {
 
 model Product {
   id            Int        @id @default(autoincrement())
+  posProductId  Int?       @unique
+  posCategoryPath String[] @default([])
   title         String
   slug          String     @unique
   description   String
 
-  brandId       Int
-  brand         Brand      @relation(fields: [brandId], references: [id])
+  brandId       Int?
+  brand         Brand?     @relation(fields: [brandId], references: [id])
 
   deviceId      Int?       // ✅ OPTIONAL
   device        Device?    @relation(fields: [deviceId], references: [id])
 
-  categoryId    Int
-  category      Category   @relation(fields: [categoryId], references: [id])
+  categoryId    Int?
+  category      Category?  @relation(fields: [categoryId], references: [id])
 
-  subcategoryId Int
-  subcategory   Subcategory @relation(fields: [subcategoryId], references: [id])
+  subcategoryId Int?
+  subcategory   Subcategory?@relation(fields: [subcategoryId], references: [id])
 
   condition     String
   stockStatus   String
