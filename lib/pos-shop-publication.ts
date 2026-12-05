@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client"
 import { NextResponse } from "next/server"
 import { prisma } from "@/lib/prisma"
 
@@ -20,9 +21,10 @@ export async function updatePosShopPublication(request: Request) {
   const description = typeof body.description === "string" ? body.description.trim() : ""
   const images = body.images
   const path = body.categoryPath
+  const existing = await prisma.product.findUnique({ where: { posProductId }, select: { images: true } })
   if (!title || title.length > 500 || !description || description.length > 5000 ||
     !Array.isArray(images) || images.length < 1 || images.length > 4 ||
-    !images.every(image => typeof image === "string" && imagePath.test(image)) ||
+    !images.every(image => typeof image === "string" && (imagePath.test(image) || existing?.images.includes(image))) ||
     !Array.isArray(path) || path.length > 25 || !path.every(name => typeof name === "string" && name.length <= 250)) {
     return NextResponse.json({ error: "Publishing requires a title, public description and one to four Shop photos." }, { status: 400 })
   }
@@ -38,4 +40,26 @@ export async function updatePosShopPublication(request: Request) {
     select: { id: true, isActive: true },
   })
   return NextResponse.json(product)
+}
+
+export async function linkExistingPosShopListing(request: Request) {
+  const body = await request.json().catch(() => null)
+  const { listingId, posProductId } = body ?? {}
+  if (![listingId, posProductId].every(id => Number.isSafeInteger(id) && id > 0 && id <= 2147483647)) {
+    return NextResponse.json({ error: "Select a valid listing and POS product." }, { status: 400 })
+  }
+  try {
+    const listing = await prisma.product.update({
+      where: { id: listingId, isDeleted: false, OR: [{ posProductId: null }, { posProductId }] },
+      data: { posProductId },
+      select: { id: true, posProductId: true, description: true, images: true, isActive: true },
+    })
+    return NextResponse.json(listing)
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError) {
+      if (error.code === "P2002") return NextResponse.json({ error: "This POS product is already linked to another Shop listing." }, { status: 409 })
+      if (error.code === "P2025") return NextResponse.json({ error: "This listing is unavailable or already linked to a different POS product." }, { status: 409 })
+    }
+    throw error
+  }
 }
