@@ -95,6 +95,12 @@ export async function PUT(req: Request, context: ProductRouteContext) {
       );
     }
 
+    const current = await prisma.product.findUnique({ where: { id }, select: { categoryId: true } });
+    const categoryId = body.categoryId == null ? undefined : Number(body.categoryId);
+    const subcategoryId = body.subcategoryId == null
+      ? categoryId !== undefined && categoryId !== current?.categoryId ? null : undefined
+      : Number(body.subcategoryId);
+
     const product = await prisma.product.update({
       where: { id },
       data: {
@@ -103,11 +109,9 @@ export async function PUT(req: Request, context: ProductRouteContext) {
 
         brandId: Number(body.brandId),
         deviceId: body.deviceId ? Number(body.deviceId) : undefined,
-        categoryId: Number(body.categoryId),
+        categoryId,
 
-        subcategoryId: body.subcategoryId
-          ? Number(body.subcategoryId)
-          : undefined,
+        subcategoryId,
 
         condition: body.condition || "New",
         stockStatus: body.stockStatus || "Available",

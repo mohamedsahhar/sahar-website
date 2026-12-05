@@ -19,6 +19,10 @@ baseline by fast-forwarding it to that commit.
 
 ## Release batches
 
+### Optional Shop edit categories
+
+- Save edits with category and subcategory blank, preserving saved classification and public URLs. Signed-in local mobile save and public URL checks passed.
+
 ### Link existing Shop products to POS
 
 - Add authenticated, conflict-safe linking on existing listing IDs. Local integration, role checks, original public URL, production build and fresh encrypted Shop restore passed. No migration.
