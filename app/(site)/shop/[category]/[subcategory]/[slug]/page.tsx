@@ -1,7 +1,7 @@
 import { resolveShopAvailability } from "@/lib/pos-shop-availability";
 import { shopProductPath, shopVisibleProduct } from "@/lib/shop-product-path";
 import { prisma } from "@/lib/prisma";
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
 import Script from "next/script";
 import ProductGallery from "./ProductGallery";
@@ -101,6 +101,18 @@ export default async function ProductPage({
       device: true,
     },
   });
+
+  if (!storedProduct) {
+    const legacyId = /^pos-([1-9]\d{0,9})$/.exec(slug)
+    const posProductId = legacyId ? Number(legacyId[1]) : 0
+    if (posProductId > 0 && posProductId <= 2147483647) {
+      const replacement = await prisma.product.findFirst({
+        where: { posProductId, ...shopVisibleProduct },
+        include: { category: true, subcategory: true },
+      })
+      if (replacement && replacement.slug !== slug) permanentRedirect(shopProductPath(replacement))
+    }
+  }
 
   if (
     !storedProduct ||

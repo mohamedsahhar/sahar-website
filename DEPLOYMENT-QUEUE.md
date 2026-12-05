@@ -19,6 +19,10 @@ baseline by fast-forwarding it to that commit.
 
 ## Release batches
 
+### Readable POS Shop URLs
+
+- Generate unique title-based slugs for new POS listings. Redirect retired generated POS slugs to the same linked listing. Verified concurrent publication, republishing and 308-to-200 on the isolated Shop copy. No migration.
+
 ### Optional Shop edit categories
 
 - Save edits with category and subcategory blank, preserving saved classification and public URLs. Signed-in local mobile save and public URL checks passed.

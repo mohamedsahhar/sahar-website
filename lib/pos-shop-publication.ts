@@ -1,5 +1,6 @@
 import { Prisma } from "@prisma/client"
 import { NextResponse } from "next/server"
+import { createSlug, createUniqueSlug } from "@/lib/naming"
 import { prisma } from "@/lib/prisma"
 
 const imagePath = /^\/api\/images\/website\/[a-z0-9-]+\/[a-f0-9-]+\.(?:jpg|png|webp|heic|heif)$/i
@@ -30,16 +31,30 @@ export async function updatePosShopPublication(request: Request) {
   }
 
   const data = { title, description, images, posCategoryPath: path, isActive: true, isDeleted: false }
-  const product = await prisma.product.upsert({
-    where: { posProductId },
-    update: data,
-    create: {
-      ...data, posProductId, slug: `pos-${posProductId}`,
-      condition: "Confirm condition", stockStatus: "Confirm availability", shippingInfo: "",
-    },
-    select: { id: true, isActive: true },
-  })
-  return NextResponse.json(product)
+  const select = { id: true, isActive: true } as const
+  const base = createSlug(title).slice(0, 100).replace(/-+$/, "")
+  const readableSlug = !base || /^pos-\d+$/.test(base) ? `shop-product-${posProductId}` : base
+
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const product = await prisma.product.updateManyAndReturn({ where: { posProductId }, data, select })
+    if (product.length) return NextResponse.json(product[0])
+
+    const slug = await createUniqueSlug(readableSlug, async candidate =>
+      !!await prisma.product.findUnique({ where: { slug: candidate }, select: { id: true } }))
+    try {
+      const created = await prisma.product.create({
+        data: {
+          ...data, posProductId, slug,
+          condition: "Confirm condition", stockStatus: "Confirm availability", shippingInfo: "",
+        },
+        select,
+      })
+      return NextResponse.json(created)
+    } catch (error) {
+      if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002")) throw error
+    }
+  }
+  return NextResponse.json({ error: "Another listing changed during publication. Please retry." }, { status: 409 })
 }
 
 export async function linkExistingPosShopListing(request: Request) {
