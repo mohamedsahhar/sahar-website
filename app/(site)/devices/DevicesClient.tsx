@@ -133,15 +133,25 @@ export default function DevicesClient({ devices, brands, initialBrand = "" }: an
           <Link
             key={device.id}
             href={`/devices/${device.slug}`}
-            className="border rounded-xl p-5 hover:shadow-md transition bg-white"
+            className="block overflow-hidden rounded-xl border bg-white transition hover:shadow-md"
           >
-            <h3 className="font-semibold text-lg">
-              {getDeviceDisplayName(device.brand?.name, device.name)}
-            </h3>
+            {device.coverPhoto && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={device.coverPhoto}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="aspect-video w-full object-cover"
+              />
+            )}
+            <div className="p-5">
+              <h3 className="font-semibold text-lg">
+                {getDeviceDisplayName(device.brand?.name, device.name)}
+              </h3>
 
-            <p className="text-gray-500 text-sm mt-1">
-              View repair cases →
-            </p>
+              <p className="mt-1 text-sm text-gray-500">View repair cases →</p>
+            </div>
           </Link>
         ))}
       </div>

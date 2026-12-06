@@ -23,6 +23,12 @@ export default async function DevicesPage({
     where: { slug: { not: duplicatePartyBox310Slug } },
     include: {
       brand: true,
+      repairs: {
+        where: { images: { isEmpty: false } },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        take: 1,
+        select: { images: true },
+      },
     },
     orderBy: {
       name: "asc",
@@ -47,7 +53,7 @@ export default async function DevicesPage({
         },
       },
     },
-  }) as any
+  })
 
   return (
     <main className="max-w-6xl mx-auto px-4 md:px-10 py-16">
@@ -64,26 +70,39 @@ export default async function DevicesPage({
         Repairable Devices
       </h2>
 
-      <DevicesClient devices={devices} brands={brands} initialBrand={brand} />
+      <DevicesClient
+        devices={devices.map(({ repairs, ...device }) => ({ ...device, coverPhoto: repairs[0]?.images[0] }))}
+        brands={brands}
+        initialBrand={brand}
+      />
 
       <h2 className="text-2xl font-semibold mb-6 mt-12">
         Recent Repair Cases
       </h2>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-12">
-        {recentRepairs.map((repair: any) => (
+        {recentRepairs.map((repair) => (
           <Link
             key={repair.id}
             href={`/cases/${repair.slug}`}
-            className="border rounded-xl p-5 hover:shadow-md transition bg-white"
+            className="block overflow-hidden rounded-xl border bg-white transition hover:shadow-md"
           >
-            <h3 className="font-semibold">
-              {repair.title}
-            </h3>
-
-            <p className="text-sm text-gray-500 mt-1">
-              {repair.device?.brand?.name} • {repair.device?.name}
-            </p>
+            {repair.images[0] && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={repair.images[0]}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="aspect-video w-full object-cover"
+              />
+            )}
+            <div className="p-5">
+              <h3 className="font-semibold">{repair.title}</h3>
+              <p className="mt-1 text-sm text-gray-500">
+                {repair.device?.brand?.name} • {repair.device?.name}
+              </p>
+            </div>
           </Link>
         ))}
       </div>
