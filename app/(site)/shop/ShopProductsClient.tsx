@@ -82,7 +82,7 @@ Product link: ${productUrl}`
                 </Link>
 
                 <p className="mt-2 text-sm text-gray-500">
-                  {product.posCategoryPath?.length ? product.posCategoryPath.join(" / ") : [product.category?.name, product.subcategory?.name].filter(Boolean).join(" / ")}
+                  {product.category ? [product.category.name, product.subcategory?.name].filter(Boolean).join(" / ") : product.posCategoryPath?.join(" / ")}
                 </p>
 
                 <p className="mt-2 text-sm text-gray-600">

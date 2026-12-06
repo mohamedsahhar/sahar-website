@@ -1,4 +1,4 @@
-import { linkExistingPosShopListing, updatePosShopPublication } from "@/lib/pos-shop-publication"
+import { getPosShopPublication, linkExistingPosShopListing, updatePosShopPublication } from "@/lib/pos-shop-publication"
 import { prisma } from "@/lib/prisma"
 import { timingSafeEqual } from "node:crypto"
 import { NextResponse } from "next/server"
@@ -17,7 +17,7 @@ import * as route9 from "@/app/api/admin/brands/route"
 
 const handlers: Record<string, Record<string, (request: Request) => Promise<Response | undefined>>> = {
   "pos-shop-link": { PUT: linkExistingPosShopListing },
-  "pos-shop-publication": { PUT: updatePosShopPublication },
+  "pos-shop-publication": { GET: getPosShopPublication, PUT: updatePosShopPublication },
   overview: {
     async GET() {
       const [repairs, devices, brands, latest] = await Promise.all([

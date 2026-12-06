@@ -144,7 +144,7 @@ Product link: ${productUrl}`
       "@type": "Brand",
       name: product.brand.name,
     } } : {}),
-    category: (product.posCategoryPath.length ? product.posCategoryPath : [product.category?.name, product.subcategory?.name]).filter(Boolean).join(" / "),
+    category: (product.category ? [product.category.name, product.subcategory?.name] : product.posCategoryPath).filter(Boolean).join(" / "),
     itemCondition: getSchemaCondition(product.condition),
     url: productUrl,
     seller: {
@@ -180,7 +180,7 @@ Product link: ${productUrl}`
         <Link href="/shop" className="hover:text-gray-900 transition">
           Shop
         </Link>
-        {product.posCategoryPath.length ? <><span>/</span><span>{product.posCategoryPath.join(" / ")}</span></> : <>
+        {!product.category && product.posCategoryPath.length ? <><span>/</span><span>{product.posCategoryPath.join(" / ")}</span></> : <>
           {product.category && <><span>/</span><Link href={`/shop/${product.category.slug}`}>{product.category.name}</Link></>}
           {product.category && product.subcategory && <><span>/</span><Link href={`/shop/${product.category.slug}/${product.subcategory.slug}`}>{product.subcategory.name}</Link></>}
         </>}
